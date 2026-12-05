@@ -5,7 +5,6 @@ node_modules/
 .idea/
 dist/
 .backup/
-bun.lock
 playwright-report/
 test-results/
 coverage/

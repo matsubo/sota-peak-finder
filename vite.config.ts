@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
-import packageJson from "./package.json";
+import packageJson from "./package.json" with { type: "json" };
 
 /**
  * Fingerprint of the SQLite database, used as a cache-busting query parameter.

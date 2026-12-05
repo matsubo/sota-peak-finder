@@ -47,7 +47,7 @@ export function createSqliteMock(
     version: { libVersion: "3.53.0" },
     // Called with `new`, so this must be a constructible function, not an arrow.
     oo1: {
-      DB: vi.fn(function DB() {
+      DB: vi.fn(function createDb() {
         return db;
       }),
     },
