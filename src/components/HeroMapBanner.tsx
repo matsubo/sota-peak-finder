@@ -214,11 +214,11 @@ export function HeroMapBanner({ totalSummits, isOnline }: HeroMapBannerProps) {
                   <span>{t("hero.gpsLocationFinder")}</span>
                 </div>
 
-                <h2 className="text-3xl sm:text-4xl md:text-5xl font-display leading-tight">
-                  <span className="glow-blue">{t("hero.findNearest")}</span>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-display leading-tight">
+                  <span className="glow-blue">{t("hero.titleLead")}</span>
                   <br />
-                  <span className="glow-amber">{t("hero.sotaSummits")}</span>
-                </h2>
+                  <span className="glow-amber">{t("hero.titleTail")}</span>
+                </h1>
 
                 <p className="text-teal-200/70 text-sm sm:text-base font-mono-data leading-relaxed">
                   {t("hero.description")}

@@ -155,10 +155,7 @@ curl -L -o /tmp/sota-summits-worldwide.csv https://storage.sota.org.uk/summitsli
 # Rebuild SOTA database
 bun run build:sota
 
-# Generate sitemaps
-bun run build:sitemaps
-
-# Build everything (database + sitemaps + app)
+# Build everything (database + app + prerendered pages and sitemaps)
 bun run build:all
 ```
 

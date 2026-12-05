@@ -4,6 +4,8 @@
  */
 
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { SummitFilters } from "../components/SummitFilters";
@@ -11,8 +13,10 @@ import { SummitTable } from "../components/SummitTable";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
 import { useSummitFilters } from "../hooks/useSummitFilters";
 import { logger } from "../utils/logger";
+import { ASSOCIATIONS_PATH } from "../utils/seo";
 
 export function SummitsListPage() {
+  const { t } = useTranslation();
   const isOnline = useOnlineStatus();
   const [sotaBuildDate, setSotaBuildDate] = useState<string | null>(null);
 
@@ -58,6 +62,18 @@ export function SummitsListPage() {
 
         {/* Main Content */}
         <main className="space-y-4">
+          <div className="flex items-baseline justify-between gap-4 flex-wrap">
+            <h1 className="font-display text-xl text-amber-400 tracking-wider">
+              {t("summits.title")}
+            </h1>
+            <Link
+              to={ASSOCIATIONS_PATH}
+              className="text-xs font-mono-data text-teal-300 hover:text-amber-300 underline decoration-dotted"
+            >
+              {t("hubs.browseByAssociation")}
+            </Link>
+          </div>
+
           {/* Error Message */}
           {error && (
             <div className="card-technical p-4 border-red-500/40 bg-red-500/10">

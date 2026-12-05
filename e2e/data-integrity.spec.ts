@@ -86,6 +86,15 @@ test.describe("Summit data actually loads", () => {
     // row was found rather than the page merely rendering its skeleton.
     await expect(page.getByText(/\d+\s*m/).first()).toBeVisible({ timeout: 30000 });
   });
+
+  test("region page lists that region's current summits", async ({ page }) => {
+    await page.goto("/sota-peak-finder/region/ja-so");
+
+    await expect(page.getByRole("heading", { level: 1, name: /^JA\/SO / })).toBeVisible({
+      timeout: 30000,
+    });
+    await expect(page.getByRole("link", { name: "JA/SO-001", exact: true })).toBeVisible();
+  });
 });
 
 test.describe("Pages load without console errors", () => {
@@ -93,6 +102,7 @@ test.describe("Pages load without console errors", () => {
     "/sota-peak-finder/",
     "/sota-peak-finder/summits",
     "/sota-peak-finder/bookmarks",
+    "/sota-peak-finder/associations",
     // Exercises the widest set of external hosts -- map tiles, weather and the
     // SOTA APIs -- so it is what actually validates the Content-Security-Policy.
     "/sota-peak-finder/summit/ja-so-001",

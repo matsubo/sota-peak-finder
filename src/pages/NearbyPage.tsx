@@ -82,6 +82,9 @@ export function NearbyPage() {
         <Header isOnline={isOnline} />
 
         <main className="space-y-4">
+          <h1 className="font-display text-xl text-amber-400 tracking-wider">
+            {t("nearbyPage.title")}
+          </h1>
           {/* Status display */}
           <div className="radio-panel rounded-sm p-3 animate-fade-in">
             <div className="flex items-center justify-between">

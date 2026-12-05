@@ -348,3 +348,30 @@ describe("clearCache", () => {
     await expect(sotaDatabase.clearCache()).resolves.toBeUndefined();
   });
 });
+
+describe("hub queries", () => {
+  it("bounds a region's summits to its ref range and current validity", async () => {
+    const { sotaDatabase, execCalls } = await loadDatabase({
+      responders: [{ match: /ORDER BY ref/, rows: [SUMMIT] }],
+    });
+
+    expect(await sotaDatabase.getRegionSummits("JA/SO", "2026-12-05")).toEqual([SUMMIT]);
+    expect(execCalls.find((c) => /ORDER BY ref/.test(c.sql))?.bind).toEqual([
+      "JA/SO-",
+      "JA/SO.",
+      "2026-12-05",
+    ]);
+  });
+});
+
+describe("findSuccessor", () => {
+  it("returns the nearest current summit to a retired one", async () => {
+    const retired = { ...SUMMIT, ref: "JA/SO-900", validTo: "2016-05-01" };
+    const replacement = { ...SUMMIT, ref: "JA/SO-901", lat: SUMMIT.lat + 0.002 };
+    const { sotaDatabase } = await loadDatabase({
+      responders: [{ match: /summits_idx/, rows: [retired, replacement] }],
+    });
+
+    expect((await sotaDatabase.findSuccessor(retired, "2026-12-05"))?.ref).toBe("JA/SO-901");
+  });
+});

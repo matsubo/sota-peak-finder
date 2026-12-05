@@ -53,9 +53,6 @@ jobs:
           bun run build:sota
           echo "✅ Database built ($(du -h public/data/sota.db | cut -f1))"
 
-      - name: Generate Sitemaps
-        run: bun run build:sitemaps
-
       - name: Build
         run: bun run build
         env:

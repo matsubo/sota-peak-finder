@@ -42,6 +42,24 @@ vi.mock("../../utils/sotaDatabase", () => ({
     })),
     getDashboardStats: vi.fn(async () => dashboardStats),
     findByRef: vi.fn(async () => SUMMIT),
+    findSuccessor: vi.fn(async () => null),
+    getAssociationSummaries: vi.fn(async () => [
+      { code: "JA", name: "Japan", regions: 1, summits: 2, activated: 1 },
+    ]),
+    getRegionSummaries: vi.fn(async () => [
+      {
+        code: "JA/SO",
+        name: "SO",
+        association: "Japan",
+        summits: 2,
+        activated: 1,
+        minAltitude: 12,
+        maxAltitude: 3776,
+        minPoints: 1,
+        maxPoints: 10,
+      },
+    ]),
+    getRegionSummits: vi.fn(async () => [SUMMIT]),
     findNearby: vi.fn(async () => [{ ...SUMMIT, distance: 1.2 }]),
     searchSummits: vi.fn(async () => ({ summits: [SUMMIT], total: 1 })),
     getCountries: vi.fn(async () => ["Japan"]),
@@ -194,5 +212,68 @@ describe("NearbyPage", () => {
     renderWithProviders(<NearbyPage />, { route: "/nearby" });
 
     await waitFor(() => expect(screen.getByRole("banner")).toBeDefined());
+  });
+});
+
+describe("SummitPage for a retired summit", () => {
+  it("says it is retired and links the summit that replaced it", async () => {
+    const { sotaDatabase } = await import("../../utils/sotaDatabase");
+    vi.mocked(sotaDatabase.findByRef).mockResolvedValueOnce({
+      ...SUMMIT,
+      validTo: "2016-05-01",
+    });
+    vi.mocked(sotaDatabase.findSuccessor).mockResolvedValueOnce({
+      ...SUMMIT,
+      ref: "JA/SO-099",
+      name: "Newsan",
+    });
+    const { SummitPage } = await import("../SummitPage");
+    renderWithProviders(<SummitPage />, { route: "/summit/ja-so-001", path: "/summit/:ref" });
+
+    const note = await screen.findByRole("note");
+    expect(note.textContent).toContain("2016-05-01");
+    expect(note.querySelector("a")?.getAttribute("href")).toBe("/summit/ja-so-099");
+  });
+});
+
+describe("Hub pages", () => {
+  it("lists associations linking to their pages", async () => {
+    const { AssociationsPage } = await import("../HubPages");
+    renderWithProviders(<AssociationsPage />, { route: "/associations" });
+
+    const link = await screen.findByRole("link", { name: "JA" });
+    expect(link.getAttribute("href")).toBe("/association/ja");
+  });
+
+  it("lists an association's regions linking to their pages", async () => {
+    const { AssociationPage } = await import("../HubPages");
+    renderWithProviders(<AssociationPage />, {
+      route: "/association/ja",
+      path: "/association/:code",
+    });
+
+    expect(await screen.findByRole("heading", { level: 1, name: "JA Japan" })).toBeDefined();
+    const link = screen.getByRole("link", { name: "JA/SO" });
+    expect(link.getAttribute("href")).toBe("/region/ja-so");
+  });
+
+  it("lists a region's summits, queried by region code", async () => {
+    const { sotaDatabase } = await import("../../utils/sotaDatabase");
+    const { RegionPage } = await import("../HubPages");
+    renderWithProviders(<RegionPage />, { route: "/region/ja-so", path: "/region/:code" });
+
+    const link = await screen.findByRole("link", { name: "JA/SO-001" });
+    expect(link.getAttribute("href")).toBe("/summit/ja-so-001");
+    expect(sotaDatabase.getRegionSummits).toHaveBeenLastCalledWith("JA/SO", expect.any(String));
+  });
+
+  it("reports an unknown region instead of an empty table", async () => {
+    const { sotaDatabase } = await import("../../utils/sotaDatabase");
+    vi.mocked(sotaDatabase.getRegionSummits).mockResolvedValueOnce([]);
+    const { RegionPage } = await import("../HubPages");
+    renderWithProviders(<RegionPage />, { route: "/region/xx-yy", path: "/region/:code" });
+
+    expect(await screen.findByText(/XX\/YY/)).toBeDefined();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });

@@ -124,3 +124,108 @@ export function boundingBox(lat: number, lon: number, radiusKm: number): Boundin
     maxLon: lon + lonDelta,
   };
 }
+
+/** Columns read into a SotaSummit, validity dates included. */
+export const SUMMIT_COLUMNS =
+  "id, ref, name, lat, lon, altitude, points, activations, bonus, association, region, valid_from AS validFrom, valid_to AS validTo";
+
+/** A summit is current while its valid_to (an ISO date) has not passed. */
+const CURRENT = "(valid_to IS NULL OR valid_to >= ?)";
+
+/** SQL plus positional bindings, runnable by both sqlite-wasm and bun:sqlite. */
+export interface BoundQuery {
+  sql: string;
+  bind: (string | number)[];
+}
+
+/**
+ * Half-open range [prefix, next) over the unique ref index: matches every ref
+ * starting with `prefix`, which LIKE cannot do through the index.
+ */
+export function refPrefixRange(prefix: string): [string, string] {
+  const last = prefix.charCodeAt(prefix.length - 1);
+  return [prefix, prefix.slice(0, -1) + String.fromCharCode(last + 1)];
+}
+
+/** Every association with its current summit counts. */
+export function associationSummariesQuery(today: string): BoundQuery {
+  return {
+    sql: `
+      SELECT substr(ref, 1, instr(ref, '/') - 1) AS code,
+        MAX(association) AS name,
+        COUNT(DISTINCT substr(ref, 1, instr(ref, '-') - 1)) AS regions,
+        COUNT(*) AS summits,
+        SUM(activations > 0) AS activated
+      FROM summits
+      WHERE ${CURRENT}
+      GROUP BY code
+      ORDER BY code`,
+    bind: [today],
+  };
+}
+
+/** The regions of one association (code such as "W6"), with current summit counts. */
+export function regionSummariesQuery(associationCode: string, today: string): BoundQuery {
+  const [from, to] = refPrefixRange(`${associationCode}/`);
+  return {
+    sql: `
+      SELECT substr(ref, 1, instr(ref, '-') - 1) AS code,
+        MAX(region) AS name,
+        MAX(association) AS association,
+        COUNT(*) AS summits,
+        SUM(activations > 0) AS activated,
+        MIN(altitude) AS minAltitude,
+        MAX(altitude) AS maxAltitude,
+        MIN(points) AS minPoints,
+        MAX(points) AS maxPoints
+      FROM summits
+      WHERE ref >= ? AND ref < ? AND ${CURRENT}
+      GROUP BY code
+      ORDER BY code`,
+    bind: [from, to, today],
+  };
+}
+
+/** The current summits of one region (code such as "W6/CT"), in ref order. */
+export function regionSummitsQuery(regionCode: string, today: string): BoundQuery {
+  const [from, to] = refPrefixRange(`${regionCode}-`);
+  return {
+    sql: `
+      SELECT ${SUMMIT_COLUMNS}
+      FROM summits
+      WHERE ref >= ? AND ref < ? AND ${CURRENT}
+      ORDER BY ref`,
+    bind: [from, to, today],
+  };
+}
+
+/**
+ * How far a renumbered summit may have moved and still count as the same peak.
+ * Re-surveys shift coordinates by a few hundred metres (W6/CT-035 -> W6/CT-274
+ * moved ~400 m); distinct summits are kept well apart by the prominence rule.
+ */
+export const SUCCESSOR_RADIUS_KM = 1;
+
+/**
+ * Current summits inside the bounding box of a radius (a superset of the
+ * circle; callers filter by exact distance).
+ */
+export function currentSummitsNearQuery(
+  lat: number,
+  lon: number,
+  radiusKm: number,
+  today: string,
+): BoundQuery {
+  const { minLat, maxLat, minLon, maxLon } = boundingBox(lat, lon, radiusKm);
+  return {
+    sql: `
+      SELECT ${SUMMIT_COLUMNS}
+      FROM summits
+      WHERE id IN (
+        SELECT id FROM summits_idx
+        WHERE minLat <= ? AND maxLat >= ? AND minLon <= ? AND maxLon >= ?
+      )
+        AND ${CURRENT}`,
+    bind: [maxLat, minLat, maxLon, minLon, today],
+  };
+}

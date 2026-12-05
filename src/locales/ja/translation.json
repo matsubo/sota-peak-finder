@@ -186,8 +186,8 @@
   },
   "hero": {
     "gpsLocationFinder": "GPS位置情報検索",
-    "findNearest": "最寄りの",
-    "sotaSummits": "SOTA山頂を探す",
+    "titleLead": "SOTA山頂マップ",
+    "titleTail": "& GPS検索",
     "description": "デバイスのGPSで近くの山頂を発見。世界中どこでもクリックして検索できるインタラクティブマップ。",
     "worldwide": "全世界対応",
     "onlineMode": "オンライン",
@@ -224,10 +224,29 @@
     "distance": "距離",
     "bearing": "方位"
   },
+  "hubs": {
+    "associationsHeading": "SOTAアソシエーション",
+    "associationsIntro": "{{count}}アソシエーションに現役の山頂が{{summits}}座。アソシエーションを選ぶと地域の一覧を表示します。",
+    "associationIntro": "{{regions}}地域に現役の山頂が{{summits}}座。アクティベート済み{{activated}}座、未アクティベート{{unactivated}}座。",
+    "regionIntro": "現役の山頂{{summits}}座：アクティベート済み{{activated}}座、未アクティベート{{unactivated}}座。標高{{minAltitude}}〜{{maxAltitude}}m、{{minPoints}}〜{{maxPoints}}ポイント。",
+    "code": "コード",
+    "name": "名前",
+    "regions": "地域数",
+    "summits": "山頂数",
+    "activated": "アクティベート済み",
+    "altitude": "標高",
+    "points": "ポイント",
+    "activations": "回数",
+    "notFound": "{{code}} に現役のSOTA山頂は見つかりませんでした。",
+    "breadcrumb": "パンくずリスト",
+    "browseByAssociation": "アソシエーション別に見る"
+  },
   "summitPage": {
     "loading": "山頂データを読み込み中...",
     "notFound": "山頂が見つかりません",
     "notFoundDesc": "SOTA参照番号 {{ref}} はデータベースに見つかりませんでした。",
+    "retired": "{{date}} に廃止：この参照番号はアクティベーションの対象外です。",
+    "replacedBy": "後継の山頂",
     "difficulty": {
       "extreme": "非常に困難",
       "veryHard": "困難",
@@ -296,6 +315,7 @@
     "backToQTHHome": "← QTHロケーターホームに戻る"
   },
   "nearbyPage": {
+    "title": "近くのSOTA山頂",
     "gpsCoordinates": "[ GPS座標 ]",
     "mapView": "地図表示"
   },

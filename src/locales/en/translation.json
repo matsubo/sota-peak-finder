@@ -186,8 +186,8 @@
   },
   "hero": {
     "gpsLocationFinder": "GPS LOCATION FINDER",
-    "findNearest": "Find Nearest",
-    "sotaSummits": "SOTA Summits",
+    "titleLead": "SOTA Summits Map",
+    "titleTail": "& GPS Finder",
     "description": "Use your device's GPS to discover nearby peaks. Interactive map with click-to-search anywhere in the world.",
     "worldwide": "WORLDWIDE",
     "onlineMode": "ONLINE",
@@ -224,10 +224,29 @@
     "distance": "DISTANCE",
     "bearing": "BEARING"
   },
+  "hubs": {
+    "associationsHeading": "SOTA Associations",
+    "associationsIntro": "{{summits}} current summits in {{count}} associations. Pick an association to browse its regions.",
+    "associationIntro": "{{summits}} current summits in {{regions}} regions: {{activated}} activated, {{unactivated}} awaiting a first activation.",
+    "regionIntro": "{{summits}} current summits: {{activated}} activated, {{unactivated}} never activated. {{minAltitude}}-{{maxAltitude}} m, {{minPoints}}-{{maxPoints}} points.",
+    "code": "Code",
+    "name": "Name",
+    "regions": "Regions",
+    "summits": "Summits",
+    "activated": "Activated",
+    "altitude": "Altitude",
+    "points": "Points",
+    "activations": "Activations",
+    "notFound": "No current SOTA summits found for {{code}}.",
+    "breadcrumb": "Breadcrumb",
+    "browseByAssociation": "Browse by association"
+  },
   "summitPage": {
     "loading": "Loading summit data...",
     "notFound": "Summit Not Found",
     "notFoundDesc": "SOTA reference {{ref}} was not found in the database.",
+    "retired": "Retired on {{date}}: this reference no longer counts for activations.",
+    "replacedBy": "Replaced by",
     "difficulty": {
       "extreme": "Extreme",
       "veryHard": "Very Hard",
@@ -296,6 +315,7 @@
     "backToQTHHome": "← Back to QTH Locator Home"
   },
   "nearbyPage": {
+    "title": "Nearby SOTA Summits",
     "gpsCoordinates": "[ GPS COORDINATES ]",
     "mapView": "MAP VIEW"
   },

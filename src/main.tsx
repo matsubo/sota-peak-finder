@@ -15,6 +15,15 @@ const ActivatorPage = lazy(() =>
 const BookmarksPage = lazy(() =>
   import("./pages/BookmarksPage.tsx").then((m) => ({ default: m.BookmarksPage })),
 );
+const AssociationsPage = lazy(() =>
+  import("./pages/HubPages.tsx").then((m) => ({ default: m.AssociationsPage })),
+);
+const AssociationPage = lazy(() =>
+  import("./pages/HubPages.tsx").then((m) => ({ default: m.AssociationPage })),
+);
+const RegionPage = lazy(() =>
+  import("./pages/HubPages.tsx").then((m) => ({ default: m.RegionPage })),
+);
 const Help = lazy(() => import("./pages/Help.tsx").then((m) => ({ default: m.Help })));
 const NearbyPage = lazy(() =>
   import("./pages/NearbyPage.tsx").then((m) => ({ default: m.NearbyPage })),
@@ -45,6 +54,9 @@ function PageViewTracker() {
       if (location.pathname === "/nearby") return "Nearby Summits";
       if (location.pathname === "/summits") return "Browse Summits";
       if (location.pathname.startsWith("/summit/")) return "Summit Detail";
+      if (location.pathname === "/associations") return "Associations";
+      if (location.pathname.startsWith("/association/")) return "Association";
+      if (location.pathname.startsWith("/region/")) return "Region";
       if (location.pathname.startsWith("/activator/")) return "Activator History";
       if (location.pathname === "/bookmarks") return "Bookmarks";
       return "Home";
@@ -73,6 +85,9 @@ ReactDOM.createRoot(rootElement).render(
                 <Route path="/help" element={<Help />} />
                 <Route path="/summits" element={<SummitsListPage />} />
                 <Route path="/summit/:ref" element={<SummitPage />} />
+                <Route path="/associations" element={<AssociationsPage />} />
+                <Route path="/association/:code" element={<AssociationPage />} />
+                <Route path="/region/:code" element={<RegionPage />} />
                 <Route path="/activator/:userId" element={<ActivatorPage />} />
                 <Route path="/bookmarks" element={<BookmarksPage />} />
                 <Route path="*" element={<NotFound />} />

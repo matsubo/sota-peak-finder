@@ -19,11 +19,25 @@ import { RecentActivations } from "../components/RecentActivations";
 import { WeatherForecast } from "../components/WeatherForecast";
 import { useBookmarks } from "../hooks/useBookmarks";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
-import type { SotaSummit, SotaSummitWithDistance } from "../types/location";
+import type { SotaSummitWithDistance } from "../types/location";
 import { trackSummitView } from "../utils/analytics";
 import { calculateGridLocator } from "../utils/coordinate";
 import { getAssociationFlag, getCountryName } from "../utils/countryFlags";
-import { sotaDatabase } from "../utils/sotaDatabase";
+import {
+  absoluteUrl,
+  associationCodeOf,
+  associationPath,
+  breadcrumbStructuredData,
+  isRetired,
+  mountainStructuredData,
+  regionCodeOf,
+  regionPath,
+  summitCrumbs,
+  summitDescription,
+  summitTitle,
+  todayIso,
+} from "../utils/seo";
+import { type SotaSummit, sotaDatabase } from "../utils/sotaDatabase";
 import { summitPath, summitRefToSlug } from "../utils/summit";
 
 export function SummitPage() {
@@ -32,6 +46,7 @@ export function SummitPage() {
   const { getStatus, cycleBookmark } = useBookmarks();
   const [summit, setSummit] = useState<SotaSummit | null>(null);
   const [nearbySummits, setNearbySummits] = useState<SotaSummitWithDistance[]>([]);
+  const [successor, setSuccessor] = useState<SotaSummit | null>(null);
   const [gridLocator, setGridLocator] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [dlProgress, setDlProgress] = useState<{ loaded: number; total: number } | null>(null);
@@ -97,6 +112,11 @@ export function SummitPage() {
         }
 
         setSummit(summitData);
+        setSuccessor(
+          isRetired(summitData, todayIso())
+            ? await sotaDatabase.findSuccessor(summitData, todayIso())
+            : null,
+        );
         trackSummitView(
           summitData.ref,
           summitData.points,
@@ -187,8 +207,9 @@ export function SummitPage() {
     );
   }
 
-  const pageTitle = `${summit.name} (${summit.ref}) - ${summit.altitude}m SOTA Summit | Offline SOTA Finder`;
-  const pageDescription = `${summit.name} (${summit.ref}) - ${summit.altitude}m SOTA summit in ${summit.association}/${summit.region} worth ${summit.points} points. ${summit.activations} total activations. GPS coordinates, activation zone map, and offline access for ham radio operators.`;
+  const retired = isRetired(summit, todayIso());
+  const pageTitle = summitTitle(summit, retired);
+  const pageDescription = summitDescription(summit, retired);
 
   // Difficulty badge based on points
   const getDifficultyLabel = (points: number) => {
@@ -209,57 +230,13 @@ export function SummitPage() {
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
         <meta property="og:type" content="website" />
-        <link
-          rel="canonical"
-          href={`https://matsubo.github.io/sota-peak-finder/summit/${summitRefToSlug(summit.ref)}`}
-        />
-
-        {/* Schema.org structured data */}
+        {retired && <meta name="robots" content="noindex" />}
+        <link rel="canonical" href={absoluteUrl(summitPath(summit.ref))} />
         <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Mountain",
-            name: summit.name,
-            identifier: summit.ref,
-            geo: {
-              "@type": "GeoCoordinates",
-              latitude: summit.lat,
-              longitude: summit.lon,
-              elevation: summit.altitude,
-            },
-            address: {
-              "@type": "PostalAddress",
-              addressRegion: summit.region,
-              addressCountry: summit.association,
-            },
-            additionalProperty: [
-              {
-                "@type": "PropertyValue",
-                name: "SOTA Points",
-                value: summit.points,
-              },
-              {
-                "@type": "PropertyValue",
-                name: "Total Activations",
-                value: summit.activations,
-              },
-              {
-                "@type": "PropertyValue",
-                name: "Grid Locator",
-                value: gridLocator,
-              },
-              {
-                "@type": "PropertyValue",
-                name: "SOTA Association",
-                value: summit.association,
-              },
-              {
-                "@type": "PropertyValue",
-                name: "SOTA Region",
-                value: summit.region,
-              },
-            ],
-          })}
+          {JSON.stringify(mountainStructuredData(summit, gridLocator))}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(breadcrumbStructuredData(summitCrumbs(summit)))}
         </script>
       </Helmet>
 
@@ -276,7 +253,7 @@ export function SummitPage() {
                   <span className="flex items-center gap-1">
                     SOTA_SUMMIT {"// "}
                     <Link
-                      to={`/summits?association=${encodeURIComponent(summit.association || "")}`}
+                      to={associationPath(associationCodeOf(summit.ref))}
                       className="hover:text-amber-400 transition-colors underline decoration-dotted"
                       title={`View all summits in ${summit.association}`}
                     >
@@ -284,7 +261,7 @@ export function SummitPage() {
                     </Link>
                     /
                     <Link
-                      to={`/summits?association=${encodeURIComponent(summit.association || "")}&region=${encodeURIComponent(summit.region || "")}`}
+                      to={regionPath(regionCodeOf(summit.ref))}
                       className="hover:text-green-400 transition-colors underline decoration-dotted"
                       title={`View all summits in ${summit.region}`}
                     >
@@ -305,6 +282,26 @@ export function SummitPage() {
                 {summit.name}
               </h1>
               <div className="text-xl font-mono-data text-green-400 mt-2">{summit.ref}</div>
+              {retired && (
+                <div
+                  role="note"
+                  className="mt-3 p-3 border border-red-500/40 bg-red-500/10 text-sm text-red-300 font-mono-data"
+                >
+                  {t("summitPage.retired", { date: summit.validTo })}
+                  {successor && (
+                    <>
+                      {" "}
+                      {t("summitPage.replacedBy")}:{" "}
+                      <Link
+                        to={summitPath(successor.ref)}
+                        className="text-amber-400 hover:text-amber-300 underline"
+                      >
+                        {successor.name} ({successor.ref})
+                      </Link>
+                    </>
+                  )}
+                </div>
+              )}
               <div className="text-xs font-mono text-teal-400/60 mt-2">
                 {summit.altitude}m {"// "}
                 {summit.points} pts {"// "}GRID {gridLocator}
@@ -406,7 +403,7 @@ export function SummitPage() {
                     </Link>
                     <span className="text-teal-400/60">/</span>
                     <Link
-                      to={`/summits?association=${encodeURIComponent(summit.association || "")}`}
+                      to={associationPath(associationCodeOf(summit.ref))}
                       className="text-green-400 hover:text-green-300 transition-colors underline decoration-dotted"
                       title={`View all summits in ${summit.association}`}
                     >
@@ -414,7 +411,7 @@ export function SummitPage() {
                     </Link>
                     <span className="text-teal-400/60">/</span>
                     <Link
-                      to={`/summits?association=${encodeURIComponent(summit.association || "")}&region=${encodeURIComponent(summit.region || "")}`}
+                      to={regionPath(regionCodeOf(summit.ref))}
                       className="text-blue-400 hover:text-blue-300 transition-colors underline decoration-dotted"
                       title={`View all summits in ${summit.region}`}
                     >

@@ -113,6 +113,15 @@ const insertSpatialIndex = db.prepare(`
   VALUES (?, ?, ?, ?, ?)
 `);
 
+/**
+ * The CSV carries dates as DD/MM/YYYY. Stored as ISO YYYY-MM-DD so SQL can
+ * compare them as plain strings (e.g. `valid_to >= '2026-12-05'`).
+ */
+function toIsoDate(value) {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : null;
+}
+
 // Parse CSV and insert data
 console.log("📥 Importing summits...");
 let processed = 0;
@@ -233,8 +242,8 @@ for (const line of dataLines) {
       bonus: bonusPoints ? parseInt(bonusPoints, 10) : null,
       association: associationName,
       region: regionName,
-      validFrom: validFrom || null,
-      validTo: validTo || null,
+      validFrom: toIsoDate(validFrom),
+      validTo: toIsoDate(validTo),
     });
 
     // Insert batch when it reaches BATCH_SIZE

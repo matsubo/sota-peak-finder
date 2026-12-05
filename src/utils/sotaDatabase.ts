@@ -9,7 +9,19 @@ import type { Database, Sqlite3Static } from "@sqlite.org/sqlite-wasm";
 import sqlite3InitModule from "@sqlite.org/sqlite-wasm";
 import { haversineDistance } from "./coordinate";
 import { logger } from "./logger";
-import { boundingBox, buildSummitSearchQuery, type SummitSearchFilters } from "./summitQuery";
+import { type AssociationSummary, nearestSuccessor, type RegionSummary } from "./seo";
+import {
+  associationSummariesQuery,
+  type BoundQuery,
+  boundingBox,
+  buildSummitSearchQuery,
+  currentSummitsNearQuery,
+  regionSummariesQuery,
+  regionSummitsQuery,
+  SUCCESSOR_RADIUS_KM,
+  SUMMIT_COLUMNS,
+  type SummitSearchFilters,
+} from "./summitQuery";
 
 export interface SotaSummit {
   id: number;
@@ -23,6 +35,9 @@ export interface SotaSummit {
   bonus: number | null;
   association: string;
   region: string;
+  /** ISO dates; only populated by queries that select SUMMIT_COLUMNS. */
+  validFrom?: string | null;
+  validTo?: string | null;
 }
 
 interface SotaSummitWithDistance extends SotaSummit {
@@ -212,7 +227,7 @@ class SotaDatabase {
     }
 
     const query = `
-      SELECT id, ref, name, lat, lon, altitude, points, activations, bonus, association, region
+      SELECT ${SUMMIT_COLUMNS}
       FROM summits
       WHERE ref = ?
     `;
@@ -229,6 +244,41 @@ class SotaDatabase {
     });
 
     return result;
+  }
+
+  private async rows<T>(query: BoundQuery): Promise<T[]> {
+    if (!this.db) {
+      await this.init();
+    }
+    return (this.db?.exec({
+      sql: query.sql,
+      bind: query.bind,
+      rowMode: "object",
+      returnValue: "resultRows",
+    }) ?? []) as T[];
+  }
+
+  /** Every association with its current summit counts, by code. */
+  getAssociationSummaries(today: string): Promise<AssociationSummary[]> {
+    return this.rows(associationSummariesQuery(today));
+  }
+
+  /** Regions of an association code ("W6"), with current summit counts. */
+  getRegionSummaries(associationCode: string, today: string): Promise<RegionSummary[]> {
+    return this.rows(regionSummariesQuery(associationCode, today));
+  }
+
+  /** Current summits of a region code ("W6/CT"), in ref order. */
+  getRegionSummits(regionCode: string, today: string): Promise<SotaSummit[]> {
+    return this.rows(regionSummitsQuery(regionCode, today));
+  }
+
+  /** The current summit that replaced a retired one, if any. */
+  async findSuccessor(retired: SotaSummit, today: string): Promise<SotaSummit | null> {
+    const candidates = await this.rows<SotaSummit>(
+      currentSummitsNearQuery(retired.lat, retired.lon, SUCCESSOR_RADIUS_KM, today),
+    );
+    return nearestSuccessor(retired, candidates);
   }
 
   /**

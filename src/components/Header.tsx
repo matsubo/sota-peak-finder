@@ -20,16 +20,17 @@ export function Header({ isOnline = false }: HeaderProps) {
         <div className="flex items-center justify-between gap-4">
           {/* Left: Title */}
           <div className="flex-1 min-w-0">
+            {/* Brand, not a heading: each page owns its single h1. */}
             <Link to="/" className="block hover:opacity-80 transition-opacity">
-              <h1 className="text-2xl md:text-3xl font-radio-dial vfd-display leading-none">
+              <div className="text-2xl md:text-3xl font-radio-dial vfd-display leading-none">
                 {t("app.title")}
-              </h1>
-              <h2
+              </div>
+              <p
                 className="text-sm md:text-base font-display text-amber-400 tracking-wider"
                 style={{ textShadow: "0 0 8px rgba(255,185,40,0.4)" }}
               >
                 {t("app.subtitle").split("—")[0]}
-              </h2>
+              </p>
             </Link>
           </div>
 

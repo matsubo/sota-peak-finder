@@ -25,8 +25,8 @@ bun run test:e2e:ui   # with Playwright UI
 # Database management
 curl -L -o /tmp/sota-summits-worldwide.csv https://storage.sota.org.uk/summitslist.csv
 bun run build:sota       # rebuild SQLite DB from CSV
-bun run build:sitemaps   # regenerate sitemap XMLs
-bun run build:all        # full: sota DB + sitemaps + app build
+bun run build:pages      # prerender static SEO pages + sitemaps into dist/ (run by build)
+bun run build:all        # full: sota DB + app build
 ```
 
 **Critical**: `public/data/sota.db` is NOT in git. Run `bun run setup` before any development or testing.
@@ -52,10 +52,24 @@ PWA for finding SOTA (Summits On The Air) amateur radio summits via GPS. 179,000
 | `/nearby` | `NearbyPage.tsx` | GPS-based summit finder |
 | `/summits` | `SummitsListPage.tsx` | Browseable/filterable summit list |
 | `/summit/:ref` | `SummitPage.tsx` | Summit detail with weather + activation history |
+| `/associations` | `HubPages.tsx` | All SOTA associations with summit counts |
+| `/association/:code` | `HubPages.tsx` | Regions of one association (e.g. `/association/w6`) |
+| `/region/:code` | `HubPages.tsx` | Current summits of one region (e.g. `/region/w6-ct`) |
 | `/activator/:userId` | `ActivatorPage.tsx` | Activator log history with pagination |
 | `/help` | `Help.tsx` | Help page |
 
 Summit refs in URLs use lowercase with `-` replacing `/` (e.g., `JA/SO-001` → `/summit/ja-so-001`).
+
+### Prerendered pages (SEO)
+
+`scripts/prerender-pages.ts` runs after `vite build` and writes static HTML into `dist/` for hub
+pages and every summit that is current and activated, plus `sitemap.xml`. Files are
+`summit/<slug>.html`, not `summit/<slug>/index.html`: GitHub Pages serves `.html` at the
+extensionless URL with 200, while a directory would 301 to a trailing slash. Titles, URLs and
+structured data come from `src/utils/seo.ts`, shared with the React pages. Never-activated and
+retired summits have no static page (GitHub Pages' 1 GB limit); the app still serves them, and
+marks retired ones `noindex` with a link to their successor. `valid_from`/`valid_to` are stored as
+ISO dates; a summit is current while `valid_to >= today`.
 
 ### Database Layer
 

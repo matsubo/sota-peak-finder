@@ -42,6 +42,9 @@ This is not limited to any single country.
 | `/nearby` | GPS-based nearby summit finder |
 | `/summits` | Browseable and filterable summit list |
 | `/summit/:ref` | Summit detail, weather, activation history |
+| `/associations` | Every SOTA association with summit counts |
+| `/association/:code` | Regions of one association, e.g. `/association/w6` |
+| `/region/:code` | Current summits of one region, e.g. `/region/w6-ct` |
 | `/activator/:userId` | Activator log history |
 | `/bookmarks` | Saved summits |
 | `/help` | Help |

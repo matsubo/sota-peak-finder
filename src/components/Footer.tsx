@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Coffee,
+  Compass,
   Database,
   ExternalLink,
   Heart,
@@ -21,6 +22,7 @@ const Github = (props: React.SVGProps<SVGSVGElement>) => (
 
 import { cn } from "../lib/utils";
 import { trackLanguageChange } from "../utils/analytics";
+import { ASSOCIATIONS_PATH } from "../utils/seo";
 
 interface FooterProps {
   isOnline?: boolean;
@@ -90,6 +92,14 @@ export function Footer({ isOnline = false, sotaCount = null, sotaBuildDate = nul
                 >
                   <Database className="w-4 h-4" />
                   <span className="text-xs font-mono-data">{t("summits.browseAll")}</span>
+                </Link>
+                <div className="w-px h-4 bg-teal-500/20"></div>
+                <Link
+                  to={ASSOCIATIONS_PATH}
+                  className="inline-flex items-center gap-1.5 text-amber-400/80 hover:text-amber-300 transition-colors"
+                >
+                  <Compass className="w-4 h-4" />
+                  <span className="text-xs font-mono-data">{t("hubs.browseByAssociation")}</span>
                 </Link>
                 <div className="w-px h-4 bg-teal-500/20"></div>
                 <Link
