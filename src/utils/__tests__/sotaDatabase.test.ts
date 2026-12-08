@@ -149,6 +149,40 @@ describe("findNearby", () => {
   });
 });
 
+describe("findCurrentNearby", () => {
+  it("keeps current summits inside the radius, nearest first", async () => {
+    // ~11 km and ~22 km north: the 15 km bounding box corners admit both.
+    const near = { ...SUMMIT, id: 2, ref: "JA/SO-002", lat: SUMMIT.lat + 0.1 };
+    const outside = { ...SUMMIT, id: 3, ref: "JA/SO-003", lat: SUMMIT.lat + 0.13, lon: 138.85 };
+    const { sotaDatabase, execCalls } = await loadDatabase({
+      responders: [{ match: /summits_idx/, rows: [outside, near, SUMMIT] }],
+    });
+
+    const results = await sotaDatabase.findCurrentNearby(
+      SUMMIT.lat,
+      SUMMIT.lon,
+      15,
+      10,
+      "2026-12-05",
+    );
+
+    expect(results.map((s) => s.ref)).toEqual(["JA/SO-001", "JA/SO-002"]);
+    expect(results[1].distance).toBeCloseTo(11.1, 0);
+    const spatial = execCalls.find((c: ExecCall) => /summits_idx/.test(c.sql));
+    expect(spatial?.sql).toMatch(/valid_to >= \?/);
+    expect(spatial?.bind?.[spatial.bind.length - 1]).toBe("2026-12-05");
+  });
+
+  it("limits the number of results", async () => {
+    const rows = Array.from({ length: 10 }, (_, i) => ({ ...SUMMIT, id: i, lat: 35 + i * 0.01 }));
+    const { sotaDatabase } = await loadDatabase({
+      responders: [{ match: /summits_idx/, rows }],
+    });
+
+    expect(await sotaDatabase.findCurrentNearby(35, 138.7, 500, 3, "2026-12-05")).toHaveLength(3);
+  });
+});
+
 describe("findByRef", () => {
   it("returns the matching summit", async () => {
     const { sotaDatabase } = await loadDatabase({

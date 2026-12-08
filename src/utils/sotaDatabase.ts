@@ -282,6 +282,30 @@ class SotaDatabase {
   }
 
   /**
+   * Current summits within `radiusKm` (exact distance, not just the bounding
+   * box), nearest first. Unlike findNearby, retired summits are left out.
+   */
+  async findCurrentNearby(
+    lat: number,
+    lon: number,
+    radiusKm: number,
+    limit: number,
+    today: string,
+  ): Promise<SotaSummitWithDistance[]> {
+    const candidates = await this.rows<SotaSummit>(
+      currentSummitsNearQuery(lat, lon, radiusKm, today),
+    );
+    return candidates
+      .map((summit) => ({
+        ...summit,
+        distance: haversineDistance(lat, lon, summit.lat, summit.lon) / 1000,
+      }))
+      .filter((summit) => summit.distance <= radiusKm)
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, limit);
+  }
+
+  /**
    * Get database statistics
    */
   async getStats(): Promise<{
