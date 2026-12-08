@@ -55,6 +55,7 @@
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
+    "webmcp-types": "^0.2.1",
     "workbox-window": "^7.4.1"
   },
   "peerDependencies": {

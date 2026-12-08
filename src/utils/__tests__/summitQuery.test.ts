@@ -80,6 +80,21 @@ describe("buildSummitSearchQuery", () => {
       expect(orderByClause).toBe("ORDER BY name ASC");
     });
   });
+
+  it("matches a ref prefix as a half-open range over the ref index", () => {
+    const { whereClause, bindings } = buildSummitSearchQuery({ refPrefix: "W6/CT-" });
+    expect(whereClause).toBe("WHERE ref >= ? AND ref < ?");
+    expect(bindings).toEqual(["W6/CT-", "W6/CT."]);
+  });
+
+  it("excludes summits retired before the given date", () => {
+    const { whereClause, bindings } = buildSummitSearchQuery({
+      currentOn: "2026-12-08",
+      minPoints: 8,
+    });
+    expect(whereClause).toBe("WHERE points >= ? AND (valid_to IS NULL OR valid_to >= ?)");
+    expect(bindings).toEqual([8, "2026-12-08"]);
+  });
 });
 
 describe("boundingBox", () => {

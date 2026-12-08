@@ -45,6 +45,7 @@
         "vite": "^8.4.1",
         "vite-plugin-pwa": "^2.0.0",
         "vitest": "^5.1.2",
+        "webmcp-types": "^0.2.1",
         "workbox-window": "^7.4.1",
       },
       "peerDependencies": {
@@ -1644,6 +1645,8 @@
     "webdriver-bidi-protocol": ["webdriver-bidi-protocol@1.0.2", "", {}, "sha512-nghazPI+J5RrLZ+qb6vMjC6l1/tnwqr2muVEax4Ufd6eIdcjeqNnhLsAxTG9s+7Zf4umgf0DrEwDC8CoU91nAA=="],
 
     "webidl-conversions": ["webidl-conversions@8.0.1", "", {}, "sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ=="],
+
+    "webmcp-types": ["webmcp-types@0.2.1", "", {}, "sha512-KhOslVjfP4Oy8QvRPrsSppxiBTs3NyLU2qFPR/IWdwtsxol/o5eOj5TZQf+DXLwmz1bTQ7AliRBAVxZS0MrJWg=="],
 
     "whatwg-fetch": ["whatwg-fetch@3.6.20", "", {}, "sha512-EqhiFU6daOA8kpjOWTL0olhVOF3i7OrFzSYiGsEMB8GcXS+RrzauAERX65xMeNWVqxA6HXH2m69Z9LaKKdisfg=="],
 

@@ -38,6 +38,7 @@ A Progressive Web App (PWA) for SOTA (Summits On The Air) activators to find nea
 - **Grid Locator**: Automatic Maidenhead Locator System (6-digit) calculation
 - **JCC/JCG Support**: Japanese location reference codes included
 - **Lightweight**: 44MB compact database with efficient caching
+- **AI Agent Tools (WebMCP)**: In browsers with [WebMCP](https://webmachinelearning.github.io/webmcp/), AI agents can search summits, check weather and activations, manage bookmarks and open pages through `document.modelContext` tools
 
 ## 🚀 Demo
 

@@ -20,6 +20,10 @@ export interface SummitSearchFilters {
   minActivations?: number;
   maxActivations?: number;
   searchText?: string;
+  /** Ref prefix such as "W6/" (an association) or "W6/CT-" (a region). */
+  refPrefix?: string;
+  /** ISO date; when set, summits retired before it are excluded. */
+  currentOn?: string;
   sortBy?: SummitSortColumn;
   sortOrder?: SummitSortOrder;
 }
@@ -74,6 +78,7 @@ export function buildSummitSearchQuery(filters: SummitSearchFilters): SummitSear
   }
   if (filters.association) addClause("association = ?", filters.association);
   if (filters.region) addClause("region = ?", filters.region);
+  if (filters.refPrefix) addClause("ref >= ? AND ref < ?", ...refPrefixRange(filters.refPrefix));
 
   // Explicit undefined checks: zero is a meaningful bound, especially
   // `maxActivations: 0` for finding unactivated summits.
@@ -89,6 +94,7 @@ export function buildSummitSearchQuery(filters: SummitSearchFilters): SummitSear
     const pattern = `%${searchText}%`;
     addClause("(ref LIKE ? OR name LIKE ?)", pattern, pattern);
   }
+  if (filters.currentOn) addClause(CURRENT, filters.currentOn);
 
   return {
     whereClause: clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "",

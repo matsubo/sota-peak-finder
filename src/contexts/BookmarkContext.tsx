@@ -8,7 +8,7 @@ interface Bookmark {
   savedAt: string;
 }
 
-type BookmarkStore = Record<string, Bookmark>;
+export type BookmarkStore = Record<string, Bookmark>;
 
 const STORAGE_KEY = "sota-bookmarks";
 
@@ -45,11 +45,26 @@ function writeToStorage(store: BookmarkStore): void {
   }
 }
 
+/** The store with `ref` set to `status` (removed for null), keeping its first save time. */
+function withStatus(
+  store: BookmarkStore,
+  ref: string,
+  status: BookmarkStatus | null,
+): BookmarkStore {
+  const { [ref]: previous, ...rest } = store;
+  if (status === null) return rest;
+  return {
+    ...store,
+    [ref]: { status, savedAt: previous?.savedAt ?? new Date().toISOString() },
+  };
+}
+
 interface BookmarkContextValue {
   bookmarks: BookmarkStore;
   getStatus: (ref: string) => BookmarkStatus | null;
   cycleBookmark: (ref: string) => void;
   removeBookmark: (ref: string) => void;
+  setBookmark: (ref: string, status: BookmarkStatus | null) => void;
   bookmarkCount: number;
 }
 
@@ -68,22 +83,16 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
       const current = prev[ref]?.status ?? null;
       const currentIndex = CYCLE_ORDER.indexOf(current);
       const nextStatus = CYCLE_ORDER[(currentIndex + 1) % CYCLE_ORDER.length];
-
-      let next: BookmarkStore;
-      if (nextStatus === null) {
-        const { [ref]: _, ...rest } = prev;
-        next = rest;
-      } else {
-        next = {
-          ...prev,
-          [ref]: {
-            status: nextStatus,
-            savedAt: prev[ref]?.savedAt ?? new Date().toISOString(),
-          },
-        };
-      }
-
+      const next = withStatus(prev, ref, nextStatus);
       trackBookmarkCycle(ref, current, nextStatus);
+      writeToStorage(next);
+      return next;
+    });
+  }, []);
+
+  const setBookmark = useCallback((ref: string, status: BookmarkStatus | null) => {
+    setBookmarks((prev) => {
+      const next = withStatus(prev, ref, status);
       writeToStorage(next);
       return next;
     });
@@ -102,7 +111,7 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
 
   return (
     <BookmarkContext.Provider
-      value={{ bookmarks, getStatus, cycleBookmark, removeBookmark, bookmarkCount }}
+      value={{ bookmarks, getStatus, cycleBookmark, removeBookmark, setBookmark, bookmarkCount }}
     >
       {children}
     </BookmarkContext.Provider>

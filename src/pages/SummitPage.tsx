@@ -38,7 +38,7 @@ import {
   todayIso,
 } from "../utils/seo";
 import { type SotaSummit, sotaDatabase } from "../utils/sotaDatabase";
-import { summitPath, summitRefToSlug } from "../utils/summit";
+import { summitPath, summitRefFromSlug, summitRefToSlug } from "../utils/summit";
 
 export function SummitPage() {
   const { ref } = useParams<{ ref: string }>();
@@ -97,11 +97,7 @@ export function SummitPage() {
           return;
         }
 
-        // Convert URL format (ja-ns-001) back to SOTA ref (JA/NS-001)
-        // SOTA format: AA/BB-NNN (last dash before number stays, others become slashes)
-        const parts = ref.toUpperCase().split("-");
-        const number = parts.pop(); // Remove last part (the number)
-        const sotaRef = `${parts.join("/")}-${number}`; // Join rest with /, add dash before number
+        const sotaRef = summitRefFromSlug(ref);
 
         await sotaDatabase.init();
         const summitData = await sotaDatabase.findByRef(sotaRef);

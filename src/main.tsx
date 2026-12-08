@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import { RouteFallback } from "./components/RouteFallback.tsx";
+import { WebMcpTools } from "./components/WebMcpTools.tsx";
 import { BookmarkProvider } from "./contexts/BookmarkContext";
 
 // The landing route stays eager; everything else is split so that Leaflet and
@@ -77,6 +78,7 @@ ReactDOM.createRoot(rootElement).render(
       <BrowserRouter basename="/sota-peak-finder">
         <BookmarkProvider>
           <PageViewTracker />
+          <WebMcpTools />
           <ErrorBoundary>
             <Suspense fallback={<RouteFallback />}>
               <Routes>

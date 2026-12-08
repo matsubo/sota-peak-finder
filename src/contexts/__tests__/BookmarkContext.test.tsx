@@ -93,6 +93,21 @@ describe("useBookmarks", () => {
     expect(result.current.bookmarkCount).toBe(0);
   });
 
+  it("sets a status directly, keeping the original save time", () => {
+    const { result } = renderHook(() => useBookmarks(), { wrapper });
+
+    act(() => result.current.setBookmark("JA/SO-001", "activated"));
+    expect(result.current.getStatus("JA/SO-001")).toBe("activated");
+    const savedAt = stored()["JA/SO-001"].savedAt;
+
+    act(() => result.current.setBookmark("JA/SO-001", "want_to_go"));
+    expect(stored()["JA/SO-001"]).toEqual({ status: "want_to_go", savedAt });
+
+    act(() => result.current.setBookmark("JA/SO-001", null));
+    expect(result.current.getStatus("JA/SO-001")).toBeNull();
+    expect(stored()).toEqual({});
+  });
+
   it("reports cycles and removals to analytics", () => {
     const { result } = renderHook(() => useBookmarks(), { wrapper });
 

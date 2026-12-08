@@ -128,6 +128,15 @@ CSS classes: `card-technical`, `data-panel`, `font-display`, `font-mono-data`, `
 
 Outputs to `public/data/sota.db`. Database is rebuilt weekly via GitHub Actions.
 
+### WebMCP
+
+`src/utils/webmcpTools.ts` defines the WebMCP tools (search, nearby, summit details, activations,
+weather, associations/regions, bookmarks, page navigation); `src/components/WebMcpTools.tsx`
+registers them on `document.modelContext` from inside the router and unregisters them on unmount.
+The tools module is imported only when `document.modelContext` exists. Each tool validates its own
+input: the browser does not enforce `inputSchema`. Types come from `webmcp-types`. Stock Chrome only
+exposes the API with an origin-trial token or the `chrome://flags/#enable-webmcp-testing` flag.
+
 ### Pre-commit Hooks
 
 Husky + lint-staged runs `eslint --fix` on staged `.ts`/`.tsx` files before each commit.
